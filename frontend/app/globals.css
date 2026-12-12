@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Inter", Arial, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+body { background: #fff; color: #020a47; font-family: "Inter", Arial, sans-serif; }
+.landing-nav-actions, .landing-footer { font-family: Inter, Helvetica, Arial, sans-serif; }
+#top { background: linear-gradient(to bottom, #030b30 76px, #fff 76px); }
+.landing-navbar.at-top > div > a,
+.landing-navbar.at-top > div > nav,
+.landing-navbar.at-top .landing-nav-actions { color: #fff; }
+.landing-navbar.at-top .landing-nav-actions > a:nth-child(2),
+.landing-navbar.at-top .landing-nav-actions nav { color: #00053d; }
+.landing-hero {
+  background: linear-gradient(to bottom, transparent 55%, #fff 100%),
+    radial-gradient(ellipse 85% 75% at 50% 85%, #5089f6 0%, #10378a 50%, #030b30 100%);
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: #bdd5ff; }
+.marquee-track { display: flex; width: max-content; animation: marquee 24s linear infinite; }
+.marquee-group { display: flex; flex-shrink: 0; align-items: center; }
+.marquee-item { display: flex; width: clamp(170px, 19vw, 280px); justify-content: center; align-items: center; color: #383838; font-size: 1.3rem; font-weight: 700; letter-spacing: -.04em; }
+.marquee-item-1, .marquee-item-3 { font-family: "Newsreader", Georgia, serif; font-size: 1.8rem; font-weight: 500; font-style: italic; }
+.marquee-item-2, .marquee-item-5 { font-size: 1.05rem; letter-spacing: .12em; }
+.marquee-section:hover .marquee-track, .marquee-section:focus-visible .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.faq-item::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition: height 400ms ease, opacity 400ms ease, content-visibility 400ms allow-discrete;
+}
+.faq-item[open]::details-content {
+  height: auto;
+  height: calc-size(auto, size);
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .marquee-track { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .faq-item::details-content { transition: none; } }
+

@@ -1,0 +1,961 @@
+.workplace,
+.wp-dialog,
+.wp-status {
+  color: #232333;
+  font-size: 15px;
+}
+.workplace {
+  --line: #e8e8ef;
+  display: grid;
+  grid-template: 66px minmax(0, 1fr) / 80px minmax(0, 1fr);
+  height: 100dvh;
+  background: #f1f4f6;
+}
+:where(.workplace, .prejoin, .room, .wp-dialog, .wp-status)
+  button:not(:disabled) {
+  cursor: pointer;
+}
+:where(.workplace, .prejoin, .room, .wp-dialog, .wp-status) button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+:where(.workplace, .prejoin, .room, .wp-dialog, .wp-status) :focus-visible {
+  outline: 3px solid #77a6ff;
+  outline-offset: 2px;
+}
+.wp-nav,
+.nav-end,
+.brand,
+.wp-search,
+.search-tools,
+.calendar-banner,
+.day-toolbar,
+.date-title button,
+.meeting-tabs,
+.room-header,
+.room-tools,
+.room-tools > div,
+.tile-caption,
+.participants header,
+.person,
+.form-buttons {
+  display: flex;
+  align-items: center;
+}
+.wp-nav {
+  grid-column: 1/-1;
+  gap: clamp(10px, 1.45vw, 28px);
+  padding: 0 18px;
+  background: white;
+  border-bottom: 1px solid #dce1e7;
+  white-space: nowrap;
+  font-size: 14px;
+  z-index: 5;
+}
+.brand {
+  gap: 12px;
+  margin-right: 1vw;
+  color: #131522;
+}
+.brand b {
+  font-family: Arial, sans-serif;
+  font-size: 37px;
+  line-height: 1;
+  color: #0b5cff;
+  letter-spacing: -3px;
+  font-weight: 600;
+}
+.brand span {
+  padding-left: 12px;
+  border-left: 1px solid #dce1e7;
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 550;
+}
+.search-tools {
+  gap: 10px;
+  margin-left: auto;
+  color: #737b88;
+}
+.wp-search {
+  gap: 8px;
+  justify-content: center;
+  background: #f1f4f6;
+  border-radius: 10px;
+  width: clamp(140px, 16vw, 300px);
+  padding: 8px;
+  color: #525966;
+}
+.wp-search input {
+  min-width: 0;
+  width: 115px;
+  background: transparent;
+  font-size: 13px;
+}
+.wp-search input:focus {
+  width: 90%;
+  outline: none;
+}
+.nav-end {
+  position: relative;
+  gap: clamp(10px, 1.3vw, 22px);
+  margin-left: auto;
+}
+.soft,
+.primary,
+.danger {
+  border-radius: 9px;
+  padding: 9px 17px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
+}
+.soft {
+  background: #f0f4f8;
+  color: #0b5cff;
+}
+.primary {
+  background: #0b5cff;
+  color: white;
+}
+.primary:hover {
+  background: #074cd8;
+}
+.danger {
+  background: #c62943;
+  color: white;
+}
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  position: relative;
+  background: #f25320;
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+}
+.user-avatar:after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -3px;
+  border-radius: 50%;
+  background: #168a43;
+  border: 2px solid white;
+  width: 13px;
+  height: 13px;
+}
+.wp-menu {
+  position: absolute;
+  z-index: 6;
+  top: 100%;
+  right: 0;
+  background: white;
+  border: 1px solid #e8e8ef;
+  box-shadow: 0 8px 28px #20233320;
+  border-radius: 12px;
+  min-width: 160px;
+  padding: 6px;
+  text-align: left;
+  color: #232333;
+}
+.wp-menu > * {
+  display: block;
+  padding: 8px 12px;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.wp-menu button:hover,
+.rail button:not(:disabled):hover,
+.rail a:hover {
+  background: #eaf1ff;
+  border-radius: 8px;
+}
+.workplace .rail button:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 4px 8px;
+  color: #525b66;
+}
+.rail a,
+.rail button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 59px;
+  font-size: 11px;
+}
+.rail .active {
+  background: white;
+  border-radius: 10px;
+  color: #232333;
+}
+.rail :last-child {
+  margin-top: auto;
+}
+.wp-main {
+  overflow: auto;
+  margin: 5px 6px 5px 0;
+  background: white;
+  border-radius: 14px;
+}
+.dashboard {
+  max-width: 798px;
+  margin: auto;
+  padding: clamp(38px, 6.8vh, 82px) 24px 20px;
+  text-align: center;
+}
+.clock {
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: -1.8px;
+  line-height: 1.15;
+}
+.clock-date {
+  margin-top: 5px;
+  font-size: 18px;
+  color: #697081;
+}
+.action-row {
+  display: flex;
+  justify-content: center;
+  gap: clamp(24px, 4vw, 68px);
+  margin: 32px 0 26px;
+}
+.action-row > :is(div, a, button) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 80px;
+  color: #555d6b;
+  font-size: 15px;
+}
+.action-icon {
+  display: grid;
+  place-items: center;
+  background: #1071ed;
+  width: 68px;
+  height: 68px;
+  border-radius: 23px;
+  color: white;
+}
+.action-icon.orange {
+  background: #ff742e;
+}
+.action-icon.orange:not(:disabled):hover {
+  background: #e86524;
+}
+.action-row > button:hover .action-icon {
+  background: #095cd4;
+}
+.action-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.action-row .wp-menu {
+  left: 0;
+  right: auto;
+}
+.plus-icon,
+.calendar-icon {
+  background: white;
+  color: #1071ed;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.calendar-icon {
+  font-weight: 600;
+  border-top: 4px solid #b8dcff;
+}
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0 0 18px;
+}
+.quick-links button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid #dbe0ea;
+  border-radius: 18px;
+  padding: 13px 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.quick-links button > span {
+  display: grid;
+  place-items: center;
+  background: #f4f3ff;
+  color: #8262ff;
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+}
+.quick-links button:first-child > span {
+  color: #f22a57;
+  background: #fff1f4;
+}
+.quick-links button:hover {
+  border-color: #a1bffe;
+}
+.meetings-panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: left;
+  overflow: hidden;
+}
+.calendar-banner {
+  margin: 10px;
+  padding: 16px;
+  align-items: flex-start;
+  gap: 16px;
+  background: #f9fbff;
+  border: 1px solid #accaff;
+  border-radius: 13px;
+  line-height: 1.45;
+}
+.calendar-banner svg {
+  color: #4589ff;
+  flex-shrink: 0;
+}
+.calendar-banner p {
+  flex: 1;
+}
+.calendar-banner p button,
+.text-link {
+  color: #0b5cff;
+}
+.calendar-banner > button {
+  line-height: 1;
+  font-size: 20px;
+  color: #626978;
+}
+.date-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  font-weight: 600;
+}
+.date-title button {
+  gap: 7px;
+}
+.day-toolbar {
+  padding: 8px 16px;
+  gap: 12px;
+  border-block: 1px solid var(--line);
+  min-height: 46px;
+  color: #535968;
+}
+.day-toolbar > button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
+.day-toolbar > button:first-child {
+  border: 1px solid #9ba4b3;
+  padding: 4px 8px;
+  border-radius: 25px;
+  font-size: 12px;
+}
+.day-toolbar > button:last-child {
+  margin-left: auto;
+}
+.meeting-tabs {
+  gap: 18px;
+  padding: 0 19px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.meeting-tabs button {
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+}
+.meeting-tabs button[aria-pressed="true"] {
+  color: #0b5cff;
+  border-color: #0b5cff;
+  font-weight: 600;
+}
+.meeting-tabs .filter-chip {
+  margin-left: auto;
+  color: #0b5cff;
+  font-size: 12px;
+}
+.empty-meetings {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 235px;
+  color: #636c7b;
+}
+.day-heading {
+  padding: 9px 18px;
+  background: #f7f9fc;
+  font-size: 13px;
+  font-weight: 600;
+}
+.meeting-row {
+  display: grid;
+  grid-template-columns: minmax(135px, 1fr) 2fr;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.meeting-row h3 {
+  font-weight: 600;
+}
+.meeting-row small {
+  display: block;
+  color: #636c7b;
+  margin-top: 3px;
+}
+.meeting-row em,
+.person small {
+  background: #e3f6ea;
+  color: #087d3c;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-style: normal;
+}
+.row-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.row-buttons .primary {
+  padding: 5px 12px;
+}
+.wp-status,
+.panel-status {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  min-height: 100dvh;
+}
+.panel-status {
+  min-height: 180px;
+}
+.panel-status button {
+  color: #0b5cff;
+}
+.skeleton {
+  width: min(80%, 540px);
+  min-width: 160px;
+  height: 76px;
+  background: linear-gradient(95deg, #f1f3f7, #f7f9fc, #edf0f6);
+  border-radius: 12px;
+  margin: 32px auto;
+}
+.wp-dialog {
+  padding: 24px;
+  width: min(420px, calc(100vw - 32px));
+  border: 1px solid #e3e6eb;
+  border-radius: 16px;
+  background: white;
+  margin: auto;
+  box-shadow: 0 18px 80px #151b3330;
+}
+.wp-dialog::backdrop {
+  background: #13142380;
+}
+.wp-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+.wp-dialog h2,
+.participants h2 {
+  font-weight: 650;
+  font-size: 20px;
+}
+.wp-dialog header button,
+.participants header button {
+  font-size: 24px;
+  line-height: 1;
+}
+.wp-dialog form,
+.schedule form,
+.prejoin form {
+  display: grid;
+  gap: 16px;
+}
+.wp-dialog label,
+.schedule label,
+.prejoin label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.wp-dialog input,
+.schedule :is(input:not([type="checkbox"]), textarea, select),
+.prejoin input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #ccd1da;
+  border-radius: 8px;
+  font-weight: 400;
+}
+.form-buttons {
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.form-buttons > :not(.primary, .danger) {
+  border: 1px solid #d9dde5;
+  border-radius: 9px;
+  padding: 8px 14px;
+}
+.form-error {
+  color: #ba1b39;
+}
+.wp-toast {
+  position: fixed;
+  z-index: 99;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #232333;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px #0002;
+  font-size: 14px;
+}
+.schedule {
+  max-width: 700px;
+  margin: auto;
+  padding: 38px 26px 60px;
+}
+.schedule > a {
+  font-size: 14px;
+  color: #0b5cff;
+}
+.schedule h1 {
+  font-size: 32px;
+  font-weight: 650;
+  letter-spacing: -1px;
+  margin: 12px 0 24px;
+}
+.schedule-time {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 12px;
+}
+.schedule fieldset {
+  border-top: 1px solid #e8e8ef;
+  padding-top: 10px;
+}
+.schedule legend {
+  font-weight: 650;
+  padding-right: 12px;
+}
+.schedule fieldset label:has([type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  margin: 7px 0;
+}
+.schedule input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #0b5cff;
+}
+.confirmation dl div {
+  margin: 16px 0;
+}
+.confirmation dt {
+  color: #687081;
+  font-size: 13px;
+}
+.confirmation dd {
+  overflow-wrap: anywhere;
+}
+.confirmation h2 {
+  font-size: 22px;
+}
+.room,
+.prejoin {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #1a1a1a;
+  color: white;
+}
+.room-header {
+  gap: 10px;
+  background: #0a0a0a;
+  min-height: 48px;
+  padding: 8px 18px;
+  font-size: 14px;
+}
+.room-header > svg {
+  color: #34d179;
+  flex-shrink: 0;
+}
+.room-header small {
+  color: #b6b9c1;
+}
+.room-header button {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #272729;
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+.room-body {
+  min-height: 0;
+  display: flex;
+  flex: 1;
+}
+.tile-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-auto-rows: minmax(80px, 1fr);
+  overflow: auto;
+  gap: 3px;
+  background: #101011;
+}
+.participant-tile,
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #1a1a1a;
+  overflow: hidden;
+}
+.tile-avatar {
+  display: grid;
+  place-items: center;
+  width: clamp(62px, 9vw, 120px);
+  aspect-ratio: 1;
+  color: white;
+  font-size: clamp(26px, 4vw, 56px);
+  font-weight: 450;
+}
+.local-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+}
+.tile-caption {
+  gap: 4px;
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  background: #070707c9;
+  padding: 3px 7px;
+  font-size: 13px;
+}
+.room-tools {
+  justify-content: space-between;
+  background: #080809;
+  padding: 6px 16px;
+  min-height: 66px;
+}
+.room-tools > div {
+  gap: clamp(12px, 2.5vw, 48px);
+}
+.room-tools button {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.room-tools > button {
+  color: #ff5a73;
+}
+.participants {
+  width: min(320px, 38vw);
+  background: #fff;
+  color: #232333;
+  padding: 18px;
+  overflow: auto;
+}
+.participants header {
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.person {
+  gap: 8px;
+  margin: 12px 0;
+}
+.person b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #f25320;
+  color: white;
+  border-radius: 8px;
+}
+.person span {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.person small {
+  margin-left: 6px;
+}
+.poll-note {
+  background: #393333;
+  padding: 6px 16px;
+}
+.prejoin {
+  overflow: auto;
+  background: #101011;
+}
+.prejoin-card {
+  width: min(470px, calc(100% - 32px));
+  margin: auto;
+  text-align: center;
+  background: #202022;
+  border: 1px solid #363638;
+  border-radius: 15px;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+  justify-items: stretch;
+}
+.prejoin-card h1 {
+  font-size: 24px;
+  font-weight: 600;
+}
+.prejoin-card > p,
+.prejoin form p {
+  color: #bfc3ce;
+  font-size: 14px;
+}
+.preview {
+  height: clamp(132px, 22vh, 240px);
+  border-radius: 9px;
+  background: #151516;
+}
+.preview .tile-avatar {
+  width: 72px;
+  font-size: 34px;
+}
+.preview-tools {
+  position: absolute;
+  bottom: 8px;
+  display: flex;
+  gap: 8px;
+}
+.preview-tools button {
+  background: #38383c;
+  border-radius: 18px;
+  padding: 6px;
+}
+.prejoin .text-link {
+  color: #8abbff;
+  font-size: 14px;
+}
+.prejoin label {
+  text-align: left;
+}
+.prejoin input {
+  background: #2e2e31;
+  color: white;
+  border-color: #49494d;
+}
+.back-link {
+  font-size: 13px;
+  color: #b6bdcb;
+}
+@media (max-width: 1120px) {
+  .wp-nav .secondary,
+  .search-tools {
+    display: none;
+  }
+  .wp-search {
+    margin-left: auto;
+  }
+  .nav-end {
+    margin-left: 0;
+  }
+}
+@media (max-width: 700px) {
+  .workplace {
+    grid-template: 55px minmax(0, 1fr) 54px / minmax(0, 1fr);
+  }
+  .wp-nav {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  .brand b {
+    font-size: 29px;
+  }
+  .brand span {
+    font-size: 16px;
+    padding-left: 6px;
+  }
+  .wp-search {
+    width: 105px;
+    padding: 7px;
+  }
+  .wp-search input {
+    width: 68px;
+    font-size: 11px;
+  }
+  .nav-end {
+    gap: 7px;
+  }
+  .nav-end > button:not(.user-avatar) {
+    display: none;
+  }
+  .user-avatar {
+    width: 30px;
+    height: 30px;
+  }
+  .rail {
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0;
+    padding: 2px;
+  }
+  .rail a,
+  .rail button {
+    flex: 1;
+    height: 48px;
+    font-size: 10px;
+  }
+  .rail :last-child {
+    margin: 0;
+  }
+  .wp-main {
+    grid-row: 2;
+    margin: 3px;
+    border-radius: 11px;
+  }
+  .dashboard {
+    padding: 28px 12px 16px;
+  }
+  .clock {
+    font-size: 39px;
+  }
+  .clock-date {
+    font-size: 15px;
+  }
+  .action-row {
+    gap: 20px;
+    margin: 24px 0;
+  }
+  .action-icon {
+    width: 57px;
+    height: 57px;
+    border-radius: 18px;
+  }
+  .action-row > :is(div, button, a) {
+    min-width: 62px;
+    font-size: 13px;
+  }
+  .quick-links {
+    gap: 6px;
+  }
+  .quick-links button {
+    padding: 10px 3px;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    border-radius: 12px;
+  }
+  .quick-links button > span {
+    width: 23px;
+    height: 27px;
+  }
+  .calendar-banner {
+    gap: 8px;
+    padding: 11px;
+    font-size: 13px;
+  }
+  .meeting-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .schedule {
+    padding: 22px 16px;
+  }
+  .schedule-time {
+    grid-template-columns: 1fr 1fr;
+  }
+  .room-tools {
+    padding: 12px 5px;
+    min-height: 54px;
+  }
+  .room-tools > div {
+    gap: 5px;
+  }
+  .room-tools button span {
+    display: none;
+  }
+  .room-header {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+  }
+  .room-header strong {
+    max-width: 55vw;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .room-header small {
+    order: 2;
+    width: 100%;
+  }
+  .participants {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 75dvh;
+    z-index: 2;
+    border-radius: 15px 15px 0 0;
+    box-shadow: 0 -8px 30px #0005;
+  }
+  .wp-toast {
+    bottom: 62px;
+    width: max-content;
+    max-width: 90vw;
+  }
+  .tile-grid {
+    grid-template-columns: repeat(min(var(--columns), 2), minmax(0, 1fr));
+  }
+}
