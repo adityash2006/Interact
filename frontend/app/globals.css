@@ -9,14 +9,17 @@
 html { scroll-behavior: smooth; scroll-padding-top: 90px; }
 body { background: #fff; color: #020a47; font-family: "Inter", Arial, sans-serif; }
 .landing-nav-actions, .landing-footer { font-family: Inter, Helvetica, Arial, sans-serif; }
-#top { background: linear-gradient(to bottom, #030b30 76px, #fff 76px); }
+.landing-navbar { font-family: Inter, Helvetica, Arial, sans-serif; padding-inline: clamp(20px, 7.5vw, 184px); }
+@media (max-width: 1023px) { .landing-navbar { padding-inline: 20px; } }
+.landing-hero a[href="#pricing"] { font-family: Inter, Helvetica, Arial, sans-serif; }
+#top { background: linear-gradient(to bottom, #030b30 100px, #fff 100px); }
 .landing-navbar.at-top > div > a,
 .landing-navbar.at-top > div > nav,
 .landing-navbar.at-top .landing-nav-actions { color: #fff; }
 .landing-navbar.at-top .landing-nav-actions > a:nth-child(2),
 .landing-navbar.at-top .landing-nav-actions nav { color: #00053d; }
 .landing-hero {
-  background: linear-gradient(to bottom, transparent 55%, #fff 100%),
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 25%, rgba(255, 255, 255, .04) 40%, rgba(255, 255, 255, .2) 55%, rgba(255, 255, 255, .48) 70%, rgba(255, 255, 255, .78) 85%, #fff 100%),
     radial-gradient(ellipse 85% 75% at 50% 85%, #5089f6 0%, #10378a 50%, #030b30 100%);
 }
 button, a { -webkit-tap-highlight-color: transparent; }
