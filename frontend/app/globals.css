@@ -210,8 +210,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .plan-pro { background: #1257ee; color: white; }
 .plan-price { font-size: clamp(26px,3vw,40px); letter-spacing: -.055em; font-weight: 500; margin: 18px 0 2px; }
 .plan-description { margin: 22px 0 12px; }
-.plan-card details { margin-top: auto; border-top: 1px solid #a6bfe0; }
-.plan-card summary { padding-top: 15px; cursor: pointer; font-weight: 600; }
+.plan-features { margin-top: auto; border-top: 1px solid #a6bfe0; }
+.plan-features h4 { padding-top: 15px; font-weight: 600; }
 .plan-card ul { list-style: disc; padding-left: 20px; margin-top: 12px; line-height: 1.8; }
 .review-strip { padding-block: var(--landing-space); text-align: center; }
 .review-strip h2 { color: #59647a; font-size: 14px; margin-bottom: 24px; }
@@ -232,7 +232,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 760px) {
   .plan-grid, .meeting-stories article { grid-template-columns: 1fr; }
   .plan-card { min-height: 0; }
-  .plan-card details { margin-top: 12px; }
+  .plan-features { margin-top: 12px; }
   .meeting-stories article:nth-child(even) img { order: 0; }
   .review-strip strong { font-size: 24px; }
   .review-strip b, .review-strip small { font-size: 12px; }

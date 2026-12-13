@@ -20,7 +20,10 @@ export default function LandingPlans() {
             <p className="plan-price">{plan.monthly ? rupees.format(plan.monthly * (yearly ? 12 : 1)) : "Free"}</p>
             <p>{plan.monthly ? (yearly ? "per user, per year" : "per user/month, billed annually") : "Free to get started"}</p>
             <p className="plan-description">{plan.description}</p>
-            <details><summary>Plan features</summary><ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul></details>
+            <div className="plan-features">
+             
+              <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+            </div>
           </article>
         ))}
       </div>

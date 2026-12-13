@@ -12,6 +12,7 @@ export type Incoming =
   | { type: "peers"; peers: Peer[] }
   | ({ type: "peer-joined" } & Peer)
   | { type: "peer-left"; participant_id: number }
+  | { type: "host-muted"; participant_id: number }
   | { type: "pong" };
 
 export function buildIceServers(): RTCIceServer[] {

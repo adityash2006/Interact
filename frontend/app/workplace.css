@@ -535,6 +535,12 @@ body:has([data-workplace-route]) {
   gap: 12px;
   justify-content: flex-end;
   margin-top: 16px;
+  flex-wrap: wrap;
+}
+.form-buttons.meeting-exit-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
 }
 .form-buttons > :not(.primary, .danger) {
   border: 1px solid #d9dde5;
@@ -758,6 +764,9 @@ body:has([data-workplace-route]) {
 .person-identity strong { display: block; overflow-wrap: anywhere; font-size: 15px; line-height: 1.3; }
 .person-identity small { display: block; margin-top: 2px; color: #b0b4c1; font-size: 12px; }
 .person [role="img"] { flex-shrink: 0; color: #c3c7d2; }
+.person-mute { padding: 5px 8px; border-radius: 6px; color: #aacaFF; font-size: 12px; }
+.person-mute:not(:disabled):hover { background: #353b48; }
+.person-mute:disabled { color: #aeb3c0; }
 .participants footer { border-top: 1px solid #36383f; }
 .participants footer button { width: 100%; gap: 8px; min-height: 40px; font-size: 14px; }
 .poll-note {

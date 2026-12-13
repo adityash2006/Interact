@@ -40,7 +40,7 @@ export function usePeerConnections(local: MediaStream | null, ownId: number,
   { send, onMessage }: ReturnType<typeof useSignaling>) {
   const [remoteStreams, setStreams] = useState(new Map<number, MediaStream>());
   const [states, setStates] = useState(new Map<number, RTCPeerConnectionState>());
-  const [devices, setDevices] = useState(new Map<number, Devices>());
+  const [devices, setDevices] = useState(new Map<number, Partial<Devices>>());
   const localRef = useRef(local);
   const refresh = useRef<() => void>(() => {});
   const teardown = useRef<() => void>(() => {});
@@ -116,6 +116,10 @@ export function usePeerConnections(local: MediaStream | null, ownId: number,
     const unsubscribe = onMessage(msg => {
       if (!msg) { for (const id of peers.keys()) drop(id); setDevices(new Map()); setStates(new Map()); return; }
       if (msg.type === "peer-left") { drop(msg.participant_id); return; }
+      if (msg.type === "host-muted") {
+        setDevices(s => updated(s, msg.participant_id, { ...s.get(msg.participant_id), is_muted: true }));
+        return;
+      }
       if (msg.type === "state") {
         setDevices(s => updated(s, msg.from, { is_muted: msg.is_muted, is_video_off: msg.is_video_off }));
         return;

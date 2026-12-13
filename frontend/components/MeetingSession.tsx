@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, API, message } from "@/lib/api";
@@ -28,6 +28,7 @@ export default function MeetingSession({ meeting }: { meeting: Meeting }) {
     [busy, setBusy] = useState(false);
   useMeetingLoader(joining ? "Joining…" : null);
   const locked = useRef(false),
+    lastAudioChange = useRef(0),
     session = useRef<number | null>(null),
     mounted = useRef(true);
   useEffect(() => {
@@ -83,6 +84,7 @@ export default function MeetingSession({ meeting }: { meeting: Meeting }) {
   }
   function toggle(kind: Device) {
     void run(async () => {
+      if (kind === "audio") lastAudioChange.current = Date.now();
       const previous = kind === "audio" ? audio : video;
       const active = await device(kind, !previous);
       if (self) {
@@ -104,6 +106,13 @@ export default function MeetingSession({ meeting }: { meeting: Meeting }) {
       }
     });
   }
+  const hostMute = useCallback((immediate = false) => {
+    // A recent local toggle may still be reflected in an older poll response.
+    if (!immediate && Date.now() - lastAudioChange.current < 4000) return;
+    media.stream?.getAudioTracks().forEach(track => { track.enabled = false; });
+    setAudio(false);
+    setSelf(current => current && !current.is_muted ? { ...current, is_muted: true } : current);
+  }, [media.stream]);
   async function join() {
     if (locked.current) return;
     await run(async () => {
@@ -150,9 +159,19 @@ export default function MeetingSession({ meeting }: { meeting: Meeting }) {
         stream={media.stream}
         busy={busy}
         toggle={toggle}
+        onHostMute={hostMute}
         leave={() =>
           run(async () => {
             try { await api.leave(self.id); }
+            catch (error) { setRoomAttempt(n => n + 1); throw error; }
+            session.current = null;
+            sessionStorage.removeItem(key);
+            router.replace("/home");
+          })
+        }
+        end={() =>
+          run(async () => {
+            try { await api.end(meeting.meeting_code); }
             catch (error) { setRoomAttempt(n => n + 1); throw error; }
             session.current = null;
             sessionStorage.removeItem(key);

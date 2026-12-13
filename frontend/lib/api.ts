@@ -72,6 +72,7 @@ export const api = {
   recent: () => request<DashboardMeeting[]>("/meetings/recent"),
   meeting: (code: string) => request<Meeting>(meetingPath(code)),
   cancel: (code: string) => request<void>(meetingPath(code), "DELETE"),
+  end: (code: string) => request<Meeting>(meetingPath(code) + "/end", "POST"),
   join: (code: string, display_name: string) =>
     request<{ participant: Participant; meeting: MeetingSummary }>(
       meetingPath(code) + "/join",
@@ -83,6 +84,8 @@ export const api = {
   participant: (id: number) => request<Participant>("/participants/" + id),
   devices: (id: number, data: Partial<Devices>) =>
     request<Participant>("/participants/" + id, "PATCH", data),
+  muteParticipant: (id: number) =>
+    request<Participant>("/participants/" + id + "/mute", "POST"),
   leave: (id: number) =>
     request<void>("/participants/" + id + "/leave", "POST", undefined, false),
 };
