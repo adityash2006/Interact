@@ -53,6 +53,19 @@ class SignalingManager:
                 if not room:
                     del self.rooms[code]
 
+    async def broadcast(self, code: str, message: dict) -> None:
+        async with self.lock:
+            await self._broadcast(self.rooms.get(code, {}), -1, message)
+
+    async def close_room(self, code: str) -> None:
+        async with self.lock:
+            room = self.rooms.pop(code, {})
+            for ws in room.values():
+                try:
+                    await ws.close(4410, "Meeting ended")
+                except (RuntimeError, WebSocketDisconnect, OSError):
+                    pass
+
     async def relay(self, code: str, pid: int, ws: WebSocket, message: dict, target: int | None) -> None:
         async with self.lock:
             room = self.rooms.get(code, {})

@@ -46,6 +46,11 @@ async def signaling(ws: WebSocket, code: str) -> None:
     try:
         if not await manager.add(code, pid, name, ws):
             return
+        # The meeting may have ended between the initial check and registration.
+        _, error = await run_in_threadpool(validate, code, pid)
+        if error:
+            await ws.close(error)
+            return
         while True:
             frame = await ws.receive()
             if frame["type"] == "websocket.disconnect":

@@ -1,6 +1,6 @@
 """Join sessions and participant controls."""
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.errors import DomainError
@@ -13,7 +13,15 @@ def join_meeting(db: Session, meeting: Meeting, user: User, data: ParticipantCre
     """Insert a fresh admitted session for every join."""
     if meeting.status == MeetingStatus.ended:
         raise DomainError(410, "This meeting has ended")
-    # TODO: Enforce waiting_room and allow_join_before_host when those flows exist.
+    if not meeting.settings.allow_join_before_host and user.id != meeting.host_id:
+        host_joined = db.scalar(select(Participant.id).where(
+            Participant.meeting_id == meeting.id,
+            Participant.user_id == meeting.host_id,
+            Participant.status == ParticipantStatus.admitted,
+        ).limit(1))
+        if host_joined is None:
+            raise DomainError(403, "The host hasn't joined yet. Please try again shortly.")
+    # TODO: Enforce waiting_room when that flow exists.
     # TODO: Validate passcode when passcode protected joins are implemented.
     now = utc_now()
     participant = Participant(
@@ -24,9 +32,14 @@ def join_meeting(db: Session, meeting: Meeting, user: User, data: ParticipantCre
         is_video_off=not meeting.settings.video_on_entry,
         joined_at=now, admitted_at=now,
     )
+    # Serialize with ending so a concurrent join cannot reopen an ended meeting.
+    result = db.execute(update(Meeting).where(
+        Meeting.id == meeting.id, Meeting.status != MeetingStatus.ended,
+    ).values(status=MeetingStatus.live))
+    if result.rowcount == 0:
+        db.rollback()
+        raise DomainError(410, "This meeting has ended")
     db.add(participant)
-    if meeting.status == MeetingStatus.scheduled:
-        meeting.status = MeetingStatus.live
     db.commit()
     db.refresh(participant)
     return participant

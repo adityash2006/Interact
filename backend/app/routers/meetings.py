@@ -10,6 +10,7 @@ from app.dependencies import get_current_user
 from app.models import User
 from app.schemas.meeting import DashboardMeeting, InstantMeetingCreate, MeetingRead, ScheduledMeetingCreate
 from app.services import meeting_service
+from app.services.signaling_manager import manager
 
 router = APIRouter(prefix="/api/meetings", tags=["meetings"])
 
@@ -32,6 +33,13 @@ def upcoming(db: Annotated[Session, Depends(get_db)], user: Annotated[User, Depe
 @router.get("/recent", response_model=list[DashboardMeeting])
 def recent(db: Annotated[Session, Depends(get_db)], user: Annotated[User, Depends(get_current_user)]) -> list[DashboardMeeting]:
     return meeting_service.dashboard_meetings(db, user, recent=True)
+
+
+@router.post("/{code}/end", response_model=MeetingRead)
+async def end(code: str, db: Annotated[Session, Depends(get_db)], user: Annotated[User, Depends(get_current_user)]) -> MeetingRead:
+    meeting = meeting_service.end_meeting(db, meeting_service.get_meeting(db, code), user)
+    await manager.close_room(meeting.meeting_code)
+    return meeting_service.meeting_read(meeting)
 
 
 @router.get("/{code:path}", response_model=MeetingRead)

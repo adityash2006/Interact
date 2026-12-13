@@ -2,12 +2,13 @@
 
 from datetime import timedelta
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.config import settings
 from app.errors import DomainError
-from app.models import Meeting, MeetingSettings, MeetingStatus, MeetingType, ParticipantStatus, User
+from app.models import Meeting, MeetingSettings, MeetingStatus, MeetingType, Participant, ParticipantStatus, User
+from app.dependencies import require_host
 from app.schemas.meeting import DashboardMeeting, InstantMeetingCreate, MeetingRead, MeetingSummary, ScheduledMeetingCreate
 from app.utils.code_generator import meeting_code, passcode
 from app.utils.code_parser import parse_code
@@ -77,6 +78,21 @@ def cancel_meeting(db: Session, meeting: Meeting, user: User) -> None:
         raise DomainError(409, "Only a scheduled meeting can be canceled")
     db.delete(meeting)
     db.commit()
+
+
+def end_meeting(db: Session, meeting: Meeting, user: User) -> Meeting:
+    """End once and mark every remaining participant as having left."""
+    require_host(meeting, user)
+    now = utc_now()
+    db.execute(update(Meeting).where(
+        Meeting.id == meeting.id, Meeting.status != MeetingStatus.ended,
+    ).values(status=MeetingStatus.ended, ended_at=now))
+    db.execute(update(Participant).where(
+        Participant.meeting_id == meeting.id, Participant.left_at.is_(None),
+    ).values(left_at=now))
+    db.commit()
+    db.refresh(meeting)
+    return meeting
 
 
 def dashboard_meetings(db: Session, user: User, recent: bool) -> list[DashboardMeeting]:

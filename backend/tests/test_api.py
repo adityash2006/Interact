@@ -127,6 +127,79 @@ class ApiTests(unittest.TestCase):
         with socket(b, ended) as finished:
             closed(finished, 4410)
 
+    def test_join_before_host_and_host_mute(self) -> None:
+        client = self.client
+        host = client.get("/api/me").json()
+        guest = client.get("/api/me").json()
+        host_headers = {"X-User-Id": str(host["id"])}
+        guest_headers = {"X-User-Id": str(guest["id"])}
+        start = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
+        meeting = client.post("/api/meetings/schedule", headers=host_headers, json={
+            "title": "Host controls", "start_time": start,
+            "settings": {"allow_join_before_host": False},
+        }).json()
+        code = meeting["meeting_code"]
+        blocked = client.post(f"/api/meetings/{code}/join", headers=guest_headers, json={"display_name": "Guest"})
+        self.assertEqual(blocked.status_code, 403)
+        self.assertIn("host hasn't joined", blocked.json()["detail"])
+        self.assertEqual(client.get(f"/api/meetings/{code}/participants").json(), [])
+        self.assertEqual(client.get(f"/api/meetings/{code}").json()["status"], "scheduled")
+
+        host_session = client.post(f"/api/meetings/{code}/join", headers=host_headers, json={"display_name": "Host"}).json()["participant"]
+        guest_session = client.post(f"/api/meetings/{code}/join", headers=guest_headers, json={"display_name": "Guest"}).json()["participant"]
+        target = guest_session["id"]
+        self.assertEqual(client.post(f"/api/participants/{target}/mute", headers=guest_headers).status_code, 403)
+        self.assertEqual(client.post(f"/api/participants/{host_session['id']}/mute", headers=host_headers).status_code, 409)
+        with client.websocket_connect(f"/ws/meetings/{code}?participant_id={target}", headers={"origin": "http://localhost:3000"}) as ws:
+            ws.receive_json()
+            self.assertTrue(client.post(f"/api/participants/{target}/mute", headers=host_headers).json()["is_muted"])
+            self.assertEqual(ws.receive_json(), {"type": "host-muted", "participant_id": target})
+        self.assertFalse(client.patch(f"/api/participants/{target}", headers=guest_headers, json={"is_muted": False}).json()["is_muted"])
+        client.post(f"/api/participants/{target}/leave")
+        self.assertEqual(client.post(f"/api/participants/{target}/mute", headers=host_headers).status_code, 409)
+        client.post(f"/api/participants/{host_session['id']}/leave")
+        self.assertEqual(client.post(f"/api/meetings/{code}/join", headers=guest_headers, json={"display_name": "Guest"}).status_code, 201)
+
+        open_meeting = client.post("/api/meetings/schedule", headers=host_headers, json={
+            "title": "Open", "start_time": start, "settings": {"allow_join_before_host": True},
+        }).json()
+        self.assertEqual(client.post(f"/api/meetings/{open_meeting['meeting_code']}/join", headers=guest_headers, json={"display_name": "Guest"}).status_code, 201)
+
+    def test_end_meeting_closes_room_and_is_idempotent(self) -> None:
+        from starlette.websockets import WebSocketDisconnect
+
+        client = self.client
+        host = client.get("/api/me").json()
+        guest = client.get("/api/me").json()
+        host_headers = {"X-User-Id": str(host["id"])}
+        guest_headers = {"X-User-Id": str(guest["id"])}
+        meeting = client.post("/api/meetings/instant", headers=host_headers, json={}).json()
+        code = meeting["meeting_code"]
+        host_session = client.post(f"/api/meetings/{code}/join", headers=host_headers, json={"display_name": "Host"}).json()["participant"]
+        guest_session = client.post(f"/api/meetings/{code}/join", headers=guest_headers, json={"display_name": "Guest"}).json()["participant"]
+        endpoint = f"/api/meetings/{code}/end"
+        self.assertEqual(client.post(endpoint, headers=guest_headers).status_code, 403)
+        with client.websocket_connect(f"/ws/meetings/{code}?participant_id={host_session['id']}", headers={"origin": "http://localhost:3000"}) as host_ws:
+            host_ws.receive_json()
+            with client.websocket_connect(f"/ws/meetings/{code}?participant_id={guest_session['id']}", headers={"origin": "http://localhost:3000"}) as guest_ws:
+                guest_ws.receive_json()
+                host_ws.receive_json()
+                ended = client.post(endpoint, headers=host_headers)
+                self.assertEqual(ended.status_code, 200, ended.text)
+                self.assertEqual(ended.json()["status"], "ended")
+                ended_at = ended.json()["ended_at"]
+                self.assertIsNotNone(ended_at)
+                for ws in (host_ws, guest_ws):
+                    with self.assertRaises(WebSocketDisconnect) as closed:
+                        ws.receive_json()
+                    self.assertEqual(closed.exception.code, 4410)
+        self.assertEqual(client.get(f"/api/meetings/{code}/participants").status_code, 410)
+        for participant in (host_session, guest_session):
+            self.assertIsNotNone(client.get(f"/api/participants/{participant['id']}").json()["left_at"])
+        self.assertEqual(client.post(endpoint, headers=host_headers).json()["ended_at"], ended_at)
+        self.assertEqual(client.post(f"/api/meetings/{code}/join", headers=guest_headers, json={"display_name": "Guest"}).status_code, 410)
+        self.assertIn(code, [row["meeting_code"] for row in client.get("/api/meetings/recent", headers=host_headers).json()])
+
     def test_validation_and_cancel(self) -> None:
         client = self.client
         guest = client.get("/api/me").json()
