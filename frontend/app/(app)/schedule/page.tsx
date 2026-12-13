@@ -1,4 +1,6 @@
 "use client";
+import { ProfileGate } from "@/components/UserProvider";
+import { useMeetingLoader } from "@/components/MeetingTransition";
 import Link from "next/link";
 import { useState } from "react";
 import { api, message } from "@/lib/api";
@@ -18,7 +20,7 @@ const options: Record<keyof MeetingSettings, string> = {
   video_on_entry: "Turn on video on entry",
   allow_join_before_host: "Allow participants to join before host",
 };
-export default function Schedule() {
+function ScheduleContent() {
   const { notify } = useWorkplace(),
     [initial] = useState(() => new Date(Date.now() + 3600000)),
     [zone, setZone] = useState(
@@ -34,6 +36,7 @@ export default function Schedule() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [meeting, setMeeting] = useState<Meeting | null>(null);
+  useMeetingLoader(busy ? "Scheduling your meeting" : null);
   if (meeting)
     return (
       <section className="schedule confirmation">
@@ -223,4 +226,8 @@ export default function Schedule() {
       </form>
     </section>
   );
+}
+
+export default function Schedule() {
+  return <ProfileGate><ScheduleContent /></ProfileGate>;
 }

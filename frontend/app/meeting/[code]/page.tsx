@@ -1,9 +1,10 @@
 "use client";
+import { ProfileGate } from "@/components/UserProvider";
 import { useParams } from "next/navigation";
 import { useMeeting } from "@/hooks/useMeeting";
 import MeetingStatus from "@/components/MeetingStatus";
 import MeetingSession from "@/components/MeetingSession";
-export default function MeetingPage() {
+function MeetingPageContent() {
   const { code } = useParams<{ code: string }>(),
     { meeting, error, retry } = useMeeting(code);
   return meeting ? (
@@ -11,4 +12,8 @@ export default function MeetingPage() {
   ) : (
     <MeetingStatus error={error} retry={retry} />
   );
+}
+
+export default function MeetingPage() {
+  return <ProfileGate meeting><MeetingPageContent /></ProfileGate>;
 }

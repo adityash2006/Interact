@@ -1,3 +1,4 @@
+import { CheckingMeeting } from "./MeetingTransition";
 import Link from "next/link";
 export default function MeetingStatus({
   error,
@@ -19,7 +20,7 @@ export default function MeetingStatus({
           </div>
         </>
       ) : (
-        <div className="skeleton" aria-label="Loading meeting" />
+        <CheckingMeeting />
       )}
     </main>
   );

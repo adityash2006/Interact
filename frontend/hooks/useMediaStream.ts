@@ -1,21 +1,17 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 export type Device = "audio" | "video";
 export function useMediaStream() {
   const streams = useRef<Partial<Record<Device, MediaStream>>>({}),
     epoch = useRef(0);
-  const [video, setVideo] = useState<MediaStream | null>(null),
+  const [stream, setStream] = useState<MediaStream | null>(null),
     [note, setNote] = useState("");
-  useEffect(
-    () => () => {
-      epoch.current++;
-      Object.values(streams.current).forEach((s) =>
-        s.getTracks().forEach((t) => t.stop()),
-      );
-      streams.current = {};
-    },
-    [],
-  );
+  const stop = useCallback(() => {
+    epoch.current++;
+    Object.values(streams.current).forEach(s => s.getTracks().forEach(t => t.stop()));
+    streams.current = {};
+  }, []);
+  useEffect(() => stop, [stop]);
   async function enable(kind: Device, on: boolean) {
     let stream = streams.current[kind];
     const generation = epoch.current;
@@ -27,7 +23,7 @@ export function useMediaStream() {
           return false;
         }
         streams.current[kind] = stream;
-        if (kind === "video") setVideo(stream);
+        setStream(new MediaStream(Object.values(streams.current).flatMap(s => s.getTracks())));
       }
       stream?.getTracks().forEach((t) => {
         t.enabled = on;
@@ -41,5 +37,5 @@ export function useMediaStream() {
       return false;
     }
   }
-  return { video, note, enable };
+  return { stream, note, enable, stop };
 }

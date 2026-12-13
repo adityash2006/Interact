@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { message, validateMeeting } from "@/lib/api";
 import { useWorkplace } from "./UserProvider";
+import { useMeetingLoader } from "@/components/MeetingTransition";
 import Modal from "./Modal";
 export default function JoinModal({
   initialCode = "",
@@ -15,8 +16,10 @@ export default function JoinModal({
     router = useRouter();
   const [code, setCode] = useState(initialCode),
     [name, setName] = useState(user?.name || ""),
-    [busy, setBusy] = useState(false),
+    [stage, setStage] = useState<"idle" | "checking" | "opening">("idle"),
     [error, setError] = useState("");
+  const busy = stage !== "idle";
+  useMeetingLoader(stage === "opening" ? "Opening meeting…" : null);
   return (
     <Modal
       title="Join meeting"
@@ -28,15 +31,16 @@ export default function JoinModal({
         onSubmit={async (e) => {
           e.preventDefault();
           if (busy) return;
-          setBusy(true);
+          setStage("checking");
           setError("");
           try {
-            if (name.trim() !== user?.name) await updateName(name.trim());
             const meeting = await validateMeeting(code);
+            if (name.trim() !== user?.name) await updateName(name.trim());
+            setStage("opening");
             router.push("/meeting/" + meeting.meeting_code);
           } catch (err) {
             setError(message(err));
-            setBusy(false);
+            setStage("idle");
           }
         }}
       >
@@ -45,6 +49,7 @@ export default function JoinModal({
           <input
             autoFocus
             required
+            disabled={busy}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="Meeting ID or invite link"
@@ -54,6 +59,7 @@ export default function JoinModal({
           Your name
           <input
             required
+            disabled={busy}
             maxLength={50}
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -72,7 +78,7 @@ export default function JoinModal({
             className="primary"
             disabled={busy || !code.trim() || !name.trim()}
           >
-            {busy ? "Checking…" : "Join"}
+            {stage === "checking" ? "Checking…" : "Join"}
           </button>
         </div>
       </form>

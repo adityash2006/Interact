@@ -1,4 +1,5 @@
 "use client";
+import { ProfileGate } from "@/components/UserProvider";
 import { useState } from "react";
 import Link from "next/link";
 import Icon, { type IconName } from "@/components/Icon";
@@ -7,7 +8,7 @@ import { useInstant } from "@/hooks/useInstant";
 import { useWorkplace } from "@/components/UserProvider";
 import MeetingsPanel from "@/components/MeetingsPanel";
 import JoinModal from "@/components/JoinModal";
-export default function Dashboard() {
+function DashboardContent() {
   const now = useNow(),
     { start, busy } = useInstant(),
     { comingSoon } = useWorkplace();
@@ -101,4 +102,8 @@ export default function Dashboard() {
       {join && <JoinModal onClose={() => setJoin(false)} />}
     </div>
   );
+}
+
+export default function Dashboard() {
+  return <ProfileGate><DashboardContent /></ProfileGate>;
 }

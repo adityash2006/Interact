@@ -1,12 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePeerConnections } from "@/hooks/usePeerConnections";
+import { useSignaling } from "@/hooks/useSignaling";
+import { useActiveSpeaker } from "@/hooks/useActiveSpeaker";
 import { useNow } from "@/hooks/useNow";
 import { useParticipants } from "@/hooks/useParticipants";
 import { formatMeetingCode, copyText } from "@/lib/format";
 import type { Meeting, Participant } from "@/lib/types";
 import { useWorkplace } from "./UserProvider";
 import Icon, { type IconName } from "./Icon";
-import ParticipantTile from "./ParticipantTile";
+import ParticipantTile, { ParticipantAvatar } from "./ParticipantTile";
 import Modal from "./Modal";
 import type { Device } from "@/hooks/useMediaStream";
 function Tool({
@@ -41,12 +44,14 @@ export default function MeetingRoom({
   self,
   stream,
   toggle,
+  onRejected,
   leave,
   busy,
 }: {
   meeting: Meeting;
   self: Participant;
   stream: MediaStream | null;
+  onRejected: (reason: string) => void;
   toggle: (kind: Device) => void;
   leave: () => Promise<void>;
   busy: boolean;
@@ -56,7 +61,20 @@ export default function MeetingRoom({
     now = useNow();
   const [panel, setPanel] = useState(false),
     [confirm, setConfirm] = useState(false);
-  const list = [self, ...(people || []).filter((p) => p.id !== self.id)];
+  const signaling = useSignaling(meeting.meeting_code, self.id);
+  const mesh = usePeerConnections(stream, self.id, signaling);
+  const speaker = useActiveSpeaker(mesh.remoteStreams);
+  const { status, send, closeCode } = signaling;
+  useEffect(() => {
+    if (status === "open") send({ type: "state", is_muted: self.is_muted, is_video_off: self.is_video_off });
+  }, [self.is_muted, self.is_video_off, status, send]);
+  useEffect(() => {
+    if (closeCode === 4409) onRejected("This meeting is full.");
+    if (closeCode === 4410) onRejected("This meeting has ended.");
+    if (closeCode === 4404) onRejected("This participant session is no longer available.");
+  }, [closeCode, onRejected]);
+  const list = [self, ...(people || []).filter(p => p.id !== self.id)
+    .map(p => ({ ...p, ...mesh.devices.get(p.id) }))];
   const elapsed = Math.max(
     0,
     Math.floor((+now - Date.parse(self.joined_at)) / 1000),
@@ -71,7 +89,7 @@ export default function MeetingRoom({
   return (
     <main className="room">
       <header className="room-header">
-        <Icon name="shield" />
+        <Icon name="shield" filled />
         <strong>{meeting.title}</strong>
         <small>
           {formatMeetingCode(meeting.meeting_code)} · {timer}
@@ -101,40 +119,43 @@ export default function MeetingRoom({
               name={p.display_name}
               muted={p.is_muted}
               off={p.is_video_off}
-              stream={p.id === self.id ? stream : null}
+              active={speaker === p.id}
+              connection={mesh.states.get(p.id)}
+              local={p.id === self.id}
+              stream={p.id === self.id ? stream : mesh.remoteStreams.get(p.id) ?? null}
               color={p.id === self.id ? 0 : p.user_id}
             />
           ))}
         </section>
         {panel && (
-          <aside className="participants">
+          <aside className="participants" aria-labelledby="participants-title">
             <header>
-              <h2>Participants ({list.length})</h2>
-              <button
-                aria-label="Close participants"
-                onClick={() => setPanel(false)}
-              >
-                ×
-              </button>
+              <h2 id="participants-title">Participants <span>{list.length}</span></h2>
+              <button aria-label="Close participants" onClick={() => setPanel(false)}>×</button>
             </header>
-            {!people && !error && <p>Loading participants…</p>}
-            {list.map((p) => (
-              <div className="person" key={p.id}>
-                <b>{p.display_name[0].toUpperCase()}</b>
-                <span>
-                  {p.display_name}
-                  {p.role === "host" && <small>Host</small>}
-                </span>
-                <Icon name="mic" off={p.is_muted} size={16} />
-                <Icon name="video" off={p.is_video_off} size={16} />
-              </div>
-            ))}
-            <button
-              className="primary"
-              onClick={() => copyText(meeting.invite_link, notify)}
-            >
-              Copy invite link
-            </button>
+            {!people && !error && <p role="status">Loading participants…</p>}
+            <ul className="people-list">
+              {list.map(p => (
+                <li className="person" key={p.id}>
+                  <ParticipantAvatar name={p.display_name} color={p.id === self.id ? 0 : p.user_id} />
+                  <div className="person-identity">
+                    <strong>{p.display_name}</strong>
+                    <small>{p.role === "host" ? "Host" : "Participant"}{p.id === self.id && " · You"}</small>
+                  </div>
+                  <span role="img" aria-label={p.is_muted ? "Muted" : "Microphone on"} title={p.is_muted ? "Muted" : "Microphone on"}>
+                    <Icon name="mic" off={p.is_muted} size={17} />
+                  </span>
+                  <span role="img" aria-label={p.is_video_off ? "Camera off" : "Camera on"} title={p.is_video_off ? "Camera off" : "Camera on"}>
+                    <Icon name="video" off={p.is_video_off} size={17} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <footer>
+              <button className="primary" onClick={() => copyText(meeting.invite_link, notify)}>
+                <Icon name="link" size={16} /> Copy invite link
+              </button>
+            </footer>
           </aside>
         )}
       </div>
@@ -193,7 +214,7 @@ export default function MeetingRoom({
             <button disabled={busy} onClick={() => setConfirm(false)}>
               Cancel
             </button>
-            <button className="danger" disabled={busy} onClick={leave}>
+            <button className="danger" disabled={busy} onClick={() => { mesh.close(); signaling.close(); void leave(); }}>
               {busy ? "Please wait…" : "Leave Meeting"}
             </button>
           </div>

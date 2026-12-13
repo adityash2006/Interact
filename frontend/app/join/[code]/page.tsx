@@ -1,9 +1,10 @@
 "use client";
+import { ProfileGate } from "@/components/UserProvider";
 import { useParams, useRouter } from "next/navigation";
 import JoinModal from "@/components/JoinModal";
 import MeetingStatus from "@/components/MeetingStatus";
 import { useMeeting } from "@/hooks/useMeeting";
-export default function Invite() {
+function InviteContent() {
   const { code } = useParams<{ code: string }>(),
     router = useRouter();
   const { meeting, error, retry } = useMeeting(code);
@@ -15,4 +16,8 @@ export default function Invite() {
   ) : (
     <MeetingStatus error={error} retry={retry} />
   );
+}
+
+export default function Invite() {
+  return <ProfileGate meeting><InviteContent /></ProfileGate>;
 }

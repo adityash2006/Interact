@@ -17,6 +17,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     [name, setName] = useState(""),
     [saving, setSaving] = useState(false);
   const search = useRef<HTMLInputElement>(null);
+  const profileButton = useRef<HTMLButtonElement>(null);
+  const profileMenu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    function closeOnOutsideClick(event: PointerEvent) {
+      if (event.target instanceof Node &&
+          !profileButton.current?.contains(event.target) &&
+          !profileMenu.current?.contains(event.target)) {
+        setMenu(false);
+      }
+    }
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -37,7 +50,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <Search.Provider value={query}>
       <div className="workplace">
         <header className="wp-nav">
-          <Link href="/home" className="brand">
+          <Link href="/" className="brand">
             <b>Interact</b>
             <span>Workplace</span>
           </Link>
@@ -71,6 +84,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <Icon name="bell" />
             </button>
             <button
+              ref={profileButton}
               className="user-avatar"
               aria-label="Profile menu"
               aria-expanded={menu}
@@ -79,7 +93,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               {user?.name[0].toUpperCase()}
             </button>
             {menu && (
-              <div className="wp-menu">
+              <div ref={profileMenu} className="wp-menu profile-menu">
                 <strong>{user?.name}</strong>
                 <button
                   onClick={() => {

@@ -6,6 +6,8 @@ import { api, API, message } from "@/lib/api";
 import type { Meeting, Participant } from "@/lib/types";
 import { useMediaStream, type Device } from "@/hooks/useMediaStream";
 import { useWorkplace } from "./UserProvider";
+import { useMeetingLoader } from "@/components/MeetingTransition";
+import MeetingStatus from "./MeetingStatus";
 import MeetingRoom from "./MeetingRoom";
 import { Preview } from "./ParticipantTile";
 import Icon from "./Icon";
@@ -18,9 +20,13 @@ export default function MeetingSession({ meeting }: { meeting: Meeting }) {
     [name, setName] = useState(user?.name || ""),
     [audio, setAudio] = useState(false),
     [video, setVideo] = useState(false),
+    [terminal, setTerminal] = useState(""),
+    [roomAttempt, setRoomAttempt] = useState(0),
     [asked, setAsked] = useState(false),
     [error, setError] = useState(""),
+    [joining, setJoining] = useState(false),
     [busy, setBusy] = useState(false);
+  useMeetingLoader(joining ? "Joining…" : null);
   const locked = useRef(false),
     session = useRef<number | null>(null),
     mounted = useRef(true);
@@ -99,6 +105,7 @@ export default function MeetingSession({ meeting }: { meeting: Meeting }) {
     });
   }
   async function join() {
+    if (locked.current) return;
     await run(async () => {
       if (name.trim() !== user?.name) await updateName(name.trim());
       const { participant } = await api.join(meeting.meeting_code, name.trim());
@@ -106,6 +113,7 @@ export default function MeetingSession({ meeting }: { meeting: Meeting }) {
         await api.leave(participant.id);
         return;
       }
+      setJoining(true);
       session.current = participant.id;
       sessionStorage.setItem(key, String(participant.id));
       try {
@@ -122,18 +130,30 @@ export default function MeetingSession({ meeting }: { meeting: Meeting }) {
         throw e;
       }
     });
+    if (mounted.current) setJoining(false);
   }
+  if (terminal) return <MeetingStatus error={terminal} retry={() => window.location.reload()} />;
   if (self)
     return (
       <MeetingRoom
+        key={roomAttempt}
+        onRejected={(reason) => {
+          media.stop();
+          setTerminal(reason);
+          void api.leave(self.id).then(() => {
+            session.current = null;
+            sessionStorage.removeItem(key);
+          }).catch(() => { /* Pagehide retries the leave beacon. */ });
+        }}
         meeting={meeting}
         self={self}
-        stream={media.video}
+        stream={media.stream}
         busy={busy}
         toggle={toggle}
         leave={() =>
           run(async () => {
-            await api.leave(self.id);
+            try { await api.leave(self.id); }
+            catch (error) { setRoomAttempt(n => n + 1); throw error; }
             session.current = null;
             sessionStorage.removeItem(key);
             router.replace("/home");
@@ -151,7 +171,7 @@ export default function MeetingSession({ meeting }: { meeting: Meeting }) {
         <h1>Ready to join?</h1>
         <p>{meeting.title}</p>
         <div className="preview">
-          <Preview stream={media.video} off={!video} name={name} />
+          <Preview stream={media.stream} off={!video} name={name} />
           {asked && (
             <div className="preview-tools">
               {(["audio", "video"] as const).map((k) => (

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
+import { useMeetingLoader } from "@/components/MeetingTransition";
 import { useRouter } from "next/navigation";
 import { api, message } from "@/lib/api";
 import { useWorkplace } from "@/components/UserProvider";
@@ -8,6 +9,7 @@ export function useInstant() {
     router = useRouter(),
     lock = useRef(false);
   const [busy, setBusy] = useState(false);
+  useMeetingLoader(busy ? "Creating your meeting" : null);
   async function start(video?: boolean) {
     if (lock.current) return;
     if (!user) {

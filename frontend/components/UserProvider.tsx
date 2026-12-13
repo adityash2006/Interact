@@ -8,6 +8,8 @@ const Context = createContext<{
   updateName: (name: string) => Promise<void>;
   notify: (s: string) => void;
   comingSoon: () => void;
+  profileError: string;
+  retryProfile: () => void;
 } | null>(null);
 export function useWorkplace() {
   const ctx = useContext(Context);
@@ -63,36 +65,33 @@ export default function UserProvider({
         updateName: async (name) => setUser(await api.rename(name)),
         notify,
         comingSoon: () => notify("Coming soon"),
+        profileError: error,
+        retryProfile: () => { setError(""); retry(n => n + 1); },
       }}
     >
-      {user || path === "/" ? (
-        // Meeting sessions and submitted forms must start fresh on re-entry.
-        <Fragment key={path}>{children}</Fragment>
-      ) : (
-        <main className="wp-status">
-          {error ? (
-            <>
-              <p role="alert">{error}</p>
-              <button
-                className="primary"
-                onClick={() => {
-                  setError("");
-                  retry((n) => n + 1);
-                }}
-              >
-                Retry
-              </button>
-            </>
-          ) : (
-            <div className="skeleton" aria-label="Loading workplace" />
-          )}
-        </main>
-      )}
+      {path !== "/" && <span hidden data-workplace-route="" />}
+      <Fragment key={path}>{children}</Fragment>
       {toast && (
         <div role="status" className="wp-toast">
           {toast.text}
         </div>
       )}
     </Context.Provider>
+  );
+}
+
+export function ProfileGate({ children, meeting = false }: { children: React.ReactNode; meeting?: boolean }) {
+  const { user, profileError, retryProfile } = useWorkplace();
+  if (user) return children;
+  return (
+    <main className="wp-status">
+      {profileError ? (
+        <>
+          <p role="alert">{profileError}</p>
+          <button className="primary" onClick={retryProfile}>Retry</button>
+        </>
+      ) : meeting ? <p role="status" className="meeting-check">Checking meeting…</p> :
+        <div className="skeleton" aria-label="Loading workplace" />}
+    </main>
   );
 }

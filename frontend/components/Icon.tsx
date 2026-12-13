@@ -1,4 +1,5 @@
 const paths = {
+  link: "m10 14 4-4 M8 16l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0 M16 8l1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0",
   home: "m3 10 9-7 9 7v10H3z M9 20v-7h6v7",
   chat: "M3 4h18v13H9l-5 4v-4H3z",
   calendar: "M3 6h18v15H3z M3 10h18 M7 3v5 M17 3v5",
@@ -23,7 +24,7 @@ const paths = {
   mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4 M8 22h8",
   people:
     "M12 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M1 21v-3c0-6 14-6 14 0v3z M16 4a4 4 0 0 1 0 8 M18 15q5 0 5 6",
-  shield: "m12 2 8 4v6q0 6-8 10-8-4-8-10V6z m-4 10 3 3 5-6",
+  shield: "m12 2 8 4v6q0 6-8 10-8-4-8-10V6z",
   share: "M3 5h18v15H3z M12 17V8 m-4 4 4-4 4 4",
   heart: "M12 21 3 12C-2 4 7 0 12 7c5-7 14-3 9 5z",
   grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
@@ -34,10 +35,12 @@ export default function Icon({
   name,
   size = 20,
   off = false,
+  filled = false,
 }: {
   name: IconName;
   size?: number;
   off?: boolean;
+  filled?: boolean;
 }) {
   return (
     <svg
@@ -51,7 +54,8 @@ export default function Icon({
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={paths[name]} />
+      <path d={paths[name]} fill={name === "shield" && filled ? "currentColor" : "none"} />
+      {name === "shield" && <path d="m8 12 3 3 5-6" stroke={filled ? "#000" : "currentColor"} />}
       {off && <path d="M2 22 22 2" stroke="#ff4963" strokeWidth="2.5" />}
     </svg>
   );
