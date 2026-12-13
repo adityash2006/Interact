@@ -66,6 +66,67 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(client.post(f"/api/participants/{first_id}/leave").status_code, 204)
         self.assertEqual(len(client.get(f"/api/meetings/{code}/participants").json()), 1)
 
+    def test_signaling_membership_and_relay(self) -> None:
+        from contextlib import ExitStack
+        from starlette.websockets import WebSocketDisconnect
+
+        client = self.client
+        origin = {"origin": "http://localhost:3000"}
+        code = client.post("/api/meetings/instant", json={}).json()["meeting_code"]
+
+        def join(name):
+            return client.post(f"/api/meetings/{code}/join", json={"display_name": name}).json()["participant"]["id"]
+
+        def socket(pid, room=code):
+            return client.websocket_connect(f"/ws/meetings/{room}?participant_id={pid}", headers=origin)
+
+        def closed(ws, expected):
+            with self.assertRaises(WebSocketDisconnect) as exc:
+                ws.receive_json()
+            self.assertEqual(exc.exception.code, expected)
+
+        a, b = join("Alice"), join("Bob")
+        with socket(a, "unknown") as invalid:
+            closed(invalid, 4404)
+        with socket(a) as first:
+            self.assertEqual(first.receive_json(), {"type": "peers", "peers": []})
+            with socket(b) as second:
+                self.assertEqual(second.receive_json()["peers"], [{"participant_id": a, "display_name": "Alice"}])
+                self.assertEqual(first.receive_json()["type"], "peer-joined")
+                second.send_text("invalid JSON")
+                second.send_json({"type": "offer", "to": a, "from": a, "sdp": {"type": "offer", "sdp": "example"}})
+                self.assertEqual(first.receive_json()["from"], b)
+                first.send_json({"type": "state", "is_muted": True, "is_video_off": False})
+                self.assertEqual(second.receive_json()["from"], a)
+            self.assertEqual(first.receive_json(), {"type": "peer-left", "participant_id": b})
+            with ExitStack() as stack:
+                for i in range(5):
+                    peer = stack.enter_context(socket(join(f"Guest {i}")))
+                    self.assertEqual(len(peer.receive_json()["peers"]), i + 1)
+                with socket(b) as full:
+                    closed(full, 4409)
+        self.assertIsNone(client.get(f"/api/participants/{a}").json()["left_at"])
+        with socket(a) as old:
+            old.receive_json()
+            with socket(a) as duplicate:
+                closed(duplicate, 4409)
+            closed(old, 4409)
+
+        client.post(f"/api/participants/{a}/leave")
+        with socket(a) as left:
+            closed(left, 4404)
+        other = client.post("/api/meetings/instant", json={}).json()["meeting_code"]
+        with socket(b, other) as wrong_meeting:
+            closed(wrong_meeting, 4404)
+        with self.assertRaises(WebSocketDisconnect) as denied:
+            with client.websocket_connect(f"/ws/meetings/{code}?participant_id={b}",
+                                          headers={"origin": "http://unknown.test"}):
+                self.fail("Unexpected origin admitted")
+        self.assertEqual(denied.exception.code, 1008)
+        ended = client.get("/api/meetings/recent").json()[0]["meeting_code"]
+        with socket(b, ended) as finished:
+            closed(finished, 4410)
+
     def test_validation_and_cancel(self) -> None:
         client = self.client
         guest = client.get("/api/me").json()

@@ -11,7 +11,7 @@ import app.models  # noqa: F401 - register all mapped tables
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.errors import DomainError
-from app.routers import meetings, participants, users
+from app.routers import meetings, participants, signaling, users
 from app.seed import seed_database
 
 
@@ -42,6 +42,7 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.include_router(signaling.router)
     app.include_router(users.router)
     app.include_router(participants.router)
     app.include_router(meetings.router)
